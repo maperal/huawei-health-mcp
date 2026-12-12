@@ -29,7 +29,13 @@ class Settings(BaseSettings):
     huawei_api_base_url: str = "https://health-api.cloud.huawei.com/healthkit/v1"
     huawei_auth_url: str = "https://oauth-login.cloud.huawei.com/oauth2/v3/authorize"
     huawei_token_url: str = "https://oauth-login.cloud.huawei.com/oauth2/v3/token"
-    huawei_scope: str = "https://www.huawei.com/healthkit"
+    # Space-separated OAuth scopes. heightweight.read + bodyfat.read are needed
+    # for weight and body composition (com.huawei.instantaneous.body_weight).
+    huawei_scope: str = (
+        "https://www.huawei.com/healthkit"
+        " https://www.huawei.com/healthkit/heightweight.read"
+        " https://www.huawei.com/healthkit/bodyfat.read"
+    )
     
     # Database settings
     database_url: str = "sqlite+aiosqlite:////data/huawei-health/health_data.db"

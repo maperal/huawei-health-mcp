@@ -91,7 +91,7 @@ source venv/bin/activate
 export HUAWEI_CLIENT_ID=1917539503149440256
 export HUAWEI_CLIENT_SECRET=REDACTED_HUAWEI_CLIENT_SECRET
 export HUAWEI_REDIRECT_URI=myhealthwatcher://callback
-export HUAWEI_SCOPES=https://www.huawei.com/healthkit
+export HUAWEI_SCOPE="https://www.huawei.com/healthkit https://www.huawei.com/healthkit/heightweight.read https://www.huawei.com/healthkit/bodyfat.read"
 export SECRET_KEY=your-secret-key-here
 
 # Start backend

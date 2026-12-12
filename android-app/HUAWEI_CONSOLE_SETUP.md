@@ -32,7 +32,7 @@ Before the app can work, you need to configure the following in [Huawei AppGalle
 2. Configure:
    - **Client Type:** Native
    - **Redirect URI:** `myhealthwatcher://callback`
-   - **Scope:** `https://www.huawei.com/healthkit`
+   - **Scope:** `https://www.huawei.com/healthkit`, plus `https://www.huawei.com/healthkit/heightweight.read` and `https://www.huawei.com/healthkit/bodyfat.read` for weight and body composition (enable *Height and weight* and *Body fat* read access under Health Kit → data permissions)
    - **App ID:** 117266467 (should be auto-filled)
 
 3. Click **Create**
@@ -87,7 +87,7 @@ Check that these values match:
 | **Package Name** | com.saba.myhealthwatcher |
 | **Redirect URI** | myhealthwatcher://callback |
 | **Client ID** | 1917539503149440256 |
-| **Scope** | https://www.huawei.com/healthkit |
+| **Scope** | https://www.huawei.com/healthkit https://www.huawei.com/healthkit/heightweight.read https://www.huawei.com/healthkit/bodyfat.read |
 
 ### 5. Download agconnect-services.json
 

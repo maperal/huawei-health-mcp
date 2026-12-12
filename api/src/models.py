@@ -105,6 +105,40 @@ class TemperatureResponse(BaseModel):
     date: str
 
 
+# --- Weight & body composition ---
+
+class WeightRecord(BaseModel):
+    """One weigh-in from Huawei Health (scale or manual entry)."""
+    model_config = {"extra": "allow"}
+
+    timestamp: Optional[datetime] = None
+    weight_kg: Optional[float] = None
+    bmi: Optional[float] = None
+    body_fat_percent: Optional[float] = None
+    body_fat_kg: Optional[float] = None
+    muscle_mass_kg: Optional[float] = None
+    skeletal_muscle_mass_kg: Optional[float] = None
+    basal_metabolism_kcal: Optional[float] = None
+    body_water_kg: Optional[float] = None
+    body_water_percent: Optional[float] = None
+    visceral_fat_level: Optional[float] = None
+    bone_mass_kg: Optional[float] = None
+    protein_percent: Optional[float] = None
+    body_age: Optional[int] = None
+    body_score: Optional[float] = None
+    impedance_ohm: Optional[float] = None
+    source: Optional[str] = None
+
+
+class WeightResponse(BaseModel):
+    """Response for weight queries."""
+    start_date: str
+    end_date: str
+    count: int
+    latest: Optional[WeightRecord] = None
+    data: List[WeightRecord]
+
+
 # --- ECG ---
 
 ECGResult = Literal["normal", "sinus_rhythm_with_premature_beats", "atrial_fibrillation", "unknown"]

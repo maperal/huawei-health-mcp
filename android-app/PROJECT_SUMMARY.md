@@ -169,7 +169,7 @@ Required for backend (`/home/ubuntu/huawei-health-mcp/api/`):
 HUAWEI_CLIENT_ID=1917539503149440256
 HUAWEI_CLIENT_SECRET=<from agconnect-services.json>
 HUAWEI_REDIRECT_URI=myhealthwatcher://callback
-HUAWEI_SCOPES=https://www.huawei.com/healthkit
+HUAWEI_SCOPE="https://www.huawei.com/healthkit https://www.huawei.com/healthkit/heightweight.read https://www.huawei.com/healthkit/bodyfat.read"
 ```
 
 **Note:** `client_secret` can be found in `agconnect-services.json` under `client.client_secret`

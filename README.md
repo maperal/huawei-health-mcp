@@ -21,6 +21,7 @@ The first open-source MCP Server for [Huawei Health Kit](https://developer.huawe
 | **Oxygenation** | Continuous SpO2, sleep SpO2 |
 | **Stress** | Stress level, trends, breathing exercises |
 | **Temperature** | Skin temperature (day + night) |
+| **Body composition** | Weight, BMI, body fat %, muscle & skeletal muscle mass, body water, visceral fat, bone mass, BMR, body age (Huawei scale or manual entries) |
 | **Activity** | Steps, distance, calories, Activity Rings, 100+ workout modes |
 | **Women's Health** | Period, ovulation, fertile window |
 | **Emotional** | Mood state, emotional wellbeing (TruSense) |
@@ -156,6 +157,7 @@ Point an MCP HTTP client at `http://127.0.0.1:3001/mcp`. Extra env vars: `MCP_HT
 | `get_steps` | Get daily step count and distance |
 | `get_stress` | Get stress levels and trends |
 | `get_temperature` | Get skin temperature readings |
+| `get_weight` | Get weigh-ins with body composition for a date range |
 | `get_health_summary` | Get comprehensive daily/weekly health summary |
 | `get_workout_history` | Get exercise and workout data |
 | `get_ecg` | Get ECG analysis results |

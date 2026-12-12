@@ -70,7 +70,7 @@ describe("streamable HTTP transport", () => {
     const client = new Client({ name: "test-client", version: "0.0.1" });
     await client.connect(transport);
     const tools = await client.listTools();
-    expect(tools.tools).toHaveLength(10);
+    expect(tools.tools).toHaveLength(11);
     const res = await client.callTool({ name: "get_steps", arguments: {} });
     expect(JSON.parse((res.content as any[])[0].text)).toEqual({ steps: 4242 });
     await client.close();

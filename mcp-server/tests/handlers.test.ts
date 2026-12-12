@@ -30,13 +30,15 @@ const cases: Array<{ tool: string; args: Record<string, unknown>; path: string; 
   { tool: "get_steps", args: {}, path: "/api/v1/steps" },
   { tool: "get_stress", args: { date: "2026-10-22" }, path: "/api/v1/stress", query: "date=2026-10-22" },
   { tool: "get_temperature", args: {}, path: "/api/v1/temperature" },
+  { tool: "get_weight", args: { start_date: "2026-11-01", end_date: "2026-12-01" }, path: "/api/v1/weight", query: "start_date=2026-11-01&end_date=2026-12-01" },
+  { tool: "get_weight", args: {}, path: "/api/v1/weight" },
   { tool: "get_ecg", args: { date: "2026-10-22" }, path: "/api/v1/ecg", query: "date=2026-10-22" },
   { tool: "get_workout_history", args: { workout_type: "running", limit: 5 }, path: "/api/v1/workouts", query: "workout_type=running&limit=5" },
   { tool: "get_health_summary", args: { period: "weekly" }, path: "/api/v1/summary", query: "period=weekly" },
   { tool: "get_auth_status", args: {}, path: "/api/v1/auth/status" },
 ];
 
-describe("tool handlers (all 10)", () => {
+describe("tool handlers (all 11)", () => {
   it.each(cases)("calls the backend for $tool", async ({ tool, args, path, query }) => {
     const client = await connect();
     fetchImpl.mockClear();
