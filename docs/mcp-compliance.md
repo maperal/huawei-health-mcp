@@ -26,10 +26,10 @@
 |---|---|---|
 | Registration API | ✅ | `server.registerTool` (modern API, not the legacy `server.tool` overload) |
 | Input schemas | ✅ | zod v4 JSON-schema-convertible shapes; validated by SDK before handler runs |
-| Tool annotations | ✅ | All 10 tools declare `readOnlyHint: true`, `openWorldHint: true`; `get_auth_status` also `idempotentHint: true` (added in this audit) |
+| Tool annotations | ✅ | All 11 tools declare `readOnlyHint: true`, `openWorldHint: true`; `get_auth_status` also `idempotentHint: true` (added in this audit) |
 | Output | ✅ | `content: [{type: "text"}]` JSON blocks |
 | Structured tool errors | ✅ | Failures return `isError: true` with a JSON error payload (`{error, status}`) instead of throwing — the client sees a normal tool result, per spec error-handling guidance |
-| Tool count / names | ✅ | 10 tools (`get_heart_rate`, `get_sleep_data`, `get_spo2`, `get_steps`, `get_stress`, `get_temperature`, `get_ecg`, `get_workout_history`, `get_health_summary`, `get_auth_status`) |
+| Tool count / names | ✅ | 11 tools (`get_heart_rate`, `get_sleep_data`, `get_spo2`, `get_steps`, `get_stress`, `get_temperature`, `get_weight`, `get_ecg`, `get_workout_history`, `get_health_summary`, `get_auth_status`) |
 
 ## 4. Security (best-practices guide)
 

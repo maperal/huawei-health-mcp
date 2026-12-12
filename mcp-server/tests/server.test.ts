@@ -33,7 +33,7 @@ describe("createMcpServer", () => {
     await client.close();
   });
 
-  it("declares exactly the 10 read-only tools", async () => {
+  it("declares exactly the 11 read-only tools", async () => {
     const client = await connect();
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
@@ -44,6 +44,7 @@ describe("createMcpServer", () => {
         "get_steps",
         "get_stress",
         "get_temperature",
+        "get_weight",
         "get_ecg",
         "get_workout_history",
         "get_health_summary",

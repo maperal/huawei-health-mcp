@@ -7,7 +7,7 @@ import asyncio
 import httpx
 import logging
 import time
-from datetime import datetime, date
+from datetime import datetime, date, timedelta, timezone
 from typing import Optional, Dict, Any, List
 
 from .config import get_settings
@@ -39,6 +39,40 @@ class RateLimiter:
             self._last_call = time.monotonic()
 
 
+def _to_epoch_ms(value: datetime) -> int:
+    """Datetime to epoch milliseconds (naive values are treated as UTC)."""
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return int(value.timestamp() * 1000)
+
+
+def _epoch_to_iso(value: Any) -> Optional[str]:
+    """Huawei epoch (ns, us, ms or s) to ISO-8601 UTC string."""
+    if value is None:
+        return None
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return None
+    if number > 10**17:
+        seconds = number / 1e9
+    elif number > 10**14:
+        seconds = number / 1e6
+    elif number > 10**11:
+        seconds = number / 1e3
+    else:
+        seconds = float(number)
+    return datetime.fromtimestamp(seconds, tz=timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+def _field_value(item: Dict[str, Any]) -> Any:
+    """Extract the typed value of a Huawei sample field."""
+    for key in ("floatValue", "integerValue", "longValue", "stringValue"):
+        if item.get(key) is not None:
+            return item[key]
+    return item.get("value")
+
+
 class HuaweiAPIError(Exception):
     """Error from Huawei Health API."""
 
@@ -61,7 +95,32 @@ class HuaweiClient:
         "spo2_instant": "com.huawei.instantaneous.blood_oxygen",
         "stress": "com.huawei.continuous.stress.delta",
         "temperature": "com.huawei.instantaneous.skin_temperature",
+        "body_weight": "com.huawei.instantaneous.body_weight",
     }
+
+    # Huawei field name -> our field name for com.huawei.instantaneous.body_weight.
+    # Note: "skeletal_musclel_mass" is Huawei's own spelling.
+    BODY_WEIGHT_FIELDS = {
+        "body_weight": "weight_kg",
+        "bmi": "bmi",
+        "body_fat_rate": "body_fat_percent",
+        "body_fat": "body_fat_kg",
+        "muscle_mass": "muscle_mass_kg",
+        "skeletal_musclel_mass": "skeletal_muscle_mass_kg",
+        "skeletal_muscle_mass": "skeletal_muscle_mass_kg",
+        "basal_metabolism": "basal_metabolism_kcal",
+        "moisture": "body_water_kg",
+        "moisture_rate": "body_water_percent",
+        "visceral_fat_level": "visceral_fat_level",
+        "bone_salt": "bone_mass_kg",
+        "protein_rate": "protein_percent",
+        "body_age": "body_age",
+        "body_score": "body_score",
+        "impedance": "impedance_ohm",
+    }
+
+    # Max span of one sampleSet:polymerize detail query; longer ranges are split.
+    WEIGHT_QUERY_WINDOW_DAYS = 30
 
     def __init__(self, oauth: OAuthManager, storage: Storage):
         self.settings = get_settings()
@@ -219,7 +278,95 @@ class HuaweiClient:
 
         return await self._request_with_retries("POST", "/dataRecord", headers, payload)
 
+    async def _polymerize_samples(
+        self, data_type: str, start_time: datetime, end_time: datetime
+    ) -> Dict[str, Any]:
+        """
+        Query raw sampling points (no time grouping) via sampleSet:polymerize.
+
+        Uses the documented Health Kit REST body: polymerizeWith + startTime/endTime
+        in epoch milliseconds (UTC).
+        """
+        headers = await self._get_headers()
+        payload = {
+            "polymerizeWith": [{"dataTypeName": data_type}],
+            "startTime": _to_epoch_ms(start_time),
+            "endTime": _to_epoch_ms(end_time),
+        }
+        return await self._request_with_retries(
+            "POST", "/sampleSet:polymerize", headers, payload
+        )
+
+    @classmethod
+    def parse_body_weight(cls, raw: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """
+        Flatten a sampleSet:polymerize response for body_weight into records.
+
+        Each record has a UTC ISO timestamp plus every field present in the
+        sample (weight, BMI, body fat, muscle mass, skeletal muscle, ...).
+        Unknown Huawei fields are kept under their original name.
+        """
+        records: List[Dict[str, Any]] = []
+        for group in raw.get("group", []) or []:
+            for sample_set in group.get("sampleSet", []) or []:
+                source = sample_set.get("dataCollectorId")
+                for point in sample_set.get("samplePoints", []) or []:
+                    record: Dict[str, Any] = {
+                        "timestamp": _epoch_to_iso(
+                            point.get("startTime") or point.get("endTime")
+                        ),
+                    }
+                    for item in point.get("value", []) or []:
+                        name = item.get("fieldName")
+                        if not name:
+                            continue
+                        value = _field_value(item)
+                        if value is None:
+                            continue
+                        record[cls.BODY_WEIGHT_FIELDS.get(name, name)] = value
+                    if source:
+                        record["source"] = source
+                    records.append(record)
+        records.sort(key=lambda r: r["timestamp"] or "")
+        return records
+
     # --- Health Data Methods ---
+
+    async def get_weight(self, start_date: date, end_date: date) -> List[Dict[str, Any]]:
+        """
+        Get weight and body composition records between two dates (inclusive).
+
+        Args:
+            start_date: First day to include
+            end_date: Last day to include
+
+        Returns:
+            Records sorted by time, oldest first.
+        """
+        cache_date = f"{start_date.isoformat()}_{end_date.isoformat()}"
+        cached = await self.storage.get_cached_data("weight", cache_date)
+        if cached:
+            return cached.get("records", [])
+
+        records: List[Dict[str, Any]] = []
+        window_start = start_date
+        while window_start <= end_date:
+            window_end = min(
+                end_date, window_start + timedelta(days=self.WEIGHT_QUERY_WINDOW_DAYS - 1)
+            )
+            raw = await self._polymerize_samples(
+                self.DATA_TYPES["body_weight"],
+                datetime.combine(window_start, datetime.min.time(), tzinfo=timezone.utc),
+                datetime.combine(window_end, datetime.max.time(), tzinfo=timezone.utc),
+            )
+            records.extend(self.parse_body_weight(raw))
+            window_start = window_end + timedelta(days=1)
+
+        records.sort(key=lambda r: r["timestamp"] or "")
+        await self.storage.set_cached_data(
+            "weight", cache_date, {"records": records}, self.settings.cache_ttl_seconds
+        )
+        return records
 
     async def get_steps(self, target_date: date) -> Dict[str, Any]:
         """

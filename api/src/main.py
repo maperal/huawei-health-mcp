@@ -103,7 +103,7 @@ async def health_check():
 
 # --- Import and include route modules ---
 
-from .routes import auth, heart_rate, sleep, spo2, steps, stress, temperature, ecg, workouts, summary
+from .routes import auth, heart_rate, sleep, spo2, steps, stress, temperature, ecg, workouts, summary, weight
 
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["Authentication"])
 app.include_router(heart_rate.router, prefix="/api/v1", tags=["Heart Rate"])
@@ -115,6 +115,7 @@ app.include_router(temperature.router, prefix="/api/v1", tags=["Temperature"])
 app.include_router(ecg.router, prefix="/api/v1", tags=["ECG"])
 app.include_router(workouts.router, prefix="/api/v1", tags=["Workouts"])
 app.include_router(summary.router, prefix="/api/v1", tags=["Summary"])
+app.include_router(weight.router, prefix="/api/v1", tags=["Weight"])
 
 
 # --- Error handlers ---

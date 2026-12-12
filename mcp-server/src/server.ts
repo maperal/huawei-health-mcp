@@ -1,5 +1,5 @@
 /**
- * McpServer factory: registers the 10 Huawei Health tools (read-only)
+ * McpServer factory: registers the 11 Huawei Health tools (read-only)
  * with structured tool errors and per-request logging.
  */
 
@@ -131,6 +131,25 @@ export function createMcpServer(deps: ApiDeps, logger: Logger): McpServer {
     },
     async ({ date }: { date?: string }) =>
       jsonResult(await callApi(deps, "/api/v1/temperature", { date }))
+  );
+
+  tool(
+    "get_weight",
+    {
+      title: "Get Weight & Body Composition",
+      description:
+        "Get weight records from Huawei Health (Huawei scale or manual entries) with body composition: weight, BMI, body fat %, muscle mass, skeletal muscle mass, body water, visceral fat, bone mass, protein, BMR and body age. Returns every weigh-in in the range (oldest first) plus the latest one. Fields the scale did not measure are omitted.",
+      annotations: READ_ONLY_ANNOTATIONS,
+      inputSchema: {
+        start_date: z
+          .string()
+          .optional()
+          .describe("First day in YYYY-MM-DD format. Defaults to 30 days before end_date."),
+        end_date: z.string().optional().describe("Last day in YYYY-MM-DD format. Defaults to today."),
+      },
+    },
+    async ({ start_date, end_date }: { start_date?: string; end_date?: string }) =>
+      jsonResult(await callApi(deps, "/api/v1/weight", { start_date, end_date }))
   );
 
   tool(

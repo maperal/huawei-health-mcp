@@ -18,7 +18,11 @@ class AuthManager(private val context: Context) {
     companion object {
         private const val REDIRECT_URI = "myhealthwatcher://callback"
         private const val AUTH_URL = "https://oauth-login.cloud.huawei.com/oauth2/v3/authorize"
-        private const val SCOPE = "https://www.huawei.com/healthkit"
+        // Space-separated scopes, URL-encoded (%20). heightweight.read + bodyfat.read
+        // are required to read weight and body composition.
+        private const val SCOPE = "https://www.huawei.com/healthkit" +
+            "%20https://www.huawei.com/healthkit/heightweight.read" +
+            "%20https://www.huawei.com/healthkit/bodyfat.read"
     }
 
     private val clientId: String
